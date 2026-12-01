@@ -201,6 +201,9 @@ h1, h2, h3, p { margin: 0; }
   position: relative; display: flex; gap: clamp(10px, 1.4vw, 18px); overflow-x: auto;
   margin-top: clamp(40px, 6vw, 80px); padding-bottom: 10px; scrollbar-width: thin;
 }
+/* with a mouse the row wraps onto a second line instead of scrolling sideways (no scrollbar);
+   on a phone it stays one row that is swiped */
+@media (hover: hover) and (pointer: fine) { .series-strip { flex-wrap: wrap; row-gap: 14px; overflow: visible; } }
 .series-strip a { flex: none; padding-bottom: 6px; border-bottom: 2px solid transparent; }
 .series-strip img { height: clamp(84px, 9vw, 120px); width: auto; opacity: 0.55; transition: opacity 0.25s ease; }
 .series-strip a:hover img, .series-strip a:focus-visible img, .series-strip a[aria-current] img { opacity: 1; }
