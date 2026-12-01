@@ -188,6 +188,24 @@ h1, h2, h3, p { margin: 0; }
 .tile { min-width: 0; scroll-margin-top: calc(var(--head) + 24px); }
 .tile-text { padding: 18px 0 clamp(56px, 8vw, 110px); }
 .work-title { font-weight: 400; font-size: 22px; line-height: 1.3; margin-bottom: 6px; }
+.work-title a { color: inherit; text-decoration: none; }
+.work-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* ---------- the page of one work (katrinbarshe.com/shell-13/) ---------- */
+.work-page { max-width: 1240px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) var(--pad) clamp(56px, 8vw, 110px); }
+.crumb { margin: 0 0 clamp(18px, 2.5vw, 32px); font-size: 15px; }
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a::before { content: "\2039\00a0"; }
+.crumb a:hover { color: var(--fg); }
+.tile.solo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.tile.solo > img { width: 100%; }
+.tile.solo .pic-track { max-height: 84vh; }
+.tile.solo .tile-text { padding: 0; }
+.tile.solo h1.work-title { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.15; margin-bottom: 12px; }
+@media (max-width: 900px) {
+  .tile.solo { grid-template-columns: 1fr; }
+  .tile.solo .pic-track { max-height: none; }
+}
 .work-subtitle { margin: -2px 0 8px; font-size: 16px; line-height: 1.4; }
 .work-meta { font-size: 15px; line-height: 1.5; color: var(--muted); }
 .work-actions { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 16px; font-size: 15px; }
@@ -393,4 +411,39 @@ body.lb-open { overflow: hidden; }
 
   .lb-fig { padding: 52px 8px 16px; }
   .lb-prev, .lb-next { font-size: 40px; top: auto; bottom: 6px; transform: none; }
+}
+
+/* ---------- 404: a painting of "404" on the wall, the picture fills the screen ---------- */
+/* The picture (1826 x 1024) fills the screen under the header. --iw/--ih is its size on the
+   screen and --px/--py where it is anchored; --fx/--fy is the middle of the painted frame
+   (50.6% 43% of the picture), so the link can stand next to the frame on any screen. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nf-page { display: flex; flex-direction: column; height: 100vh; height: 100svh; }
+.nf-page .topbar { flex: none; }
+.not-found { flex: 1; min-height: 0; width: 100%; }
+.nf-wall {
+  position: relative; height: 100%; overflow: hidden; container-type: size;
+  /* cover: the picture is cropped to the screen; the floor stays, any crop is taken from the top */
+  --iw: max(100cqw, 178.3cqh); --ih: max(100cqh, 56.08cqw); --px: 0.506; --py: 1;
+  --fx: calc(var(--px) * (100cqw - var(--iw)) + 0.506 * var(--iw));
+  --fy: calc(var(--py) * (100cqh - var(--ih)) + 0.43 * var(--ih));
+}
+.nf-wall picture, .nf-wall img { position: relative; display: block; width: 100%; height: 100%; max-width: none; }
+.nf-wall img { object-fit: cover; object-position: calc(var(--px) * 100%) calc(var(--py) * 100%); }
+.nf-text { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; }
+.nf-text p { margin: 0; }
+.nf-text .text-link { color: #2a2a2a; font-size: 17px; }
+/* very wide screens: the whole picture is shown, on a soft blurred copy of its own wall */
+@media (min-aspect-ratio: 2/1) {
+  .nf-wall { --iw: min(100cqw, 178.3cqh); --ih: min(100cqh, 56.08cqw); --px: 0.5; --py: 0.5; }
+  .nf-wall img { object-fit: contain; }
+  .nf-wall::before {
+    content: ""; position: absolute; inset: -60px;
+    background: url("assets/img/painting-404.webp") center / cover; filter: blur(40px);
+  }
+}
+/* wide screens: the link stands on the empty wall to the right of the frame */
+@media (min-aspect-ratio: 4/3) {
+  .nf-text { left: calc(var(--fx) + 0.16 * var(--iw)); right: auto; bottom: auto; top: var(--fy); transform: translateY(-50%); text-align: left; }
+  .nf-text .text-link { font-size: clamp(17px, 1.5vw, 22px); }
 }

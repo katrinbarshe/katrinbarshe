@@ -19,6 +19,12 @@
   function bySlug(s) {
     return WORKS.find(w => slug(w) === s);
   }
+  // A lighter WebP copy of a photo, when assets/img/webp.js says one exists (made by _tools/make_pages.py).
+  function src(u) {
+    return (window.WEBP && window.WEBP.indexOf(u) >= 0) ? u.replace(/\.(jpe?g|png)$/i, ".webp") : u;
+  }
+  // The page of each work: katrinbarshe.com/shell-13/
+  function page(w) { return slug(w) + "/"; }
 
   // One buy action: a quiet text link. Prices are not shown on the site;
   // they are on the payment and print shop pages (prices in works.js are kept for reference).
@@ -38,7 +44,7 @@
     return lines.map((x, k) => (k === 1 ? esc(x).replace(/ /g, "&nbsp;") : esc(x))).join("<br>");
   }
 
-  function info(w) {
+  function info(w, solo) {
     const o = w.original || {};
     const p = w.print || {};
     let actions = "";
@@ -54,7 +60,9 @@
     if (!actions) actions = action(mail(w.title, "About the painting"), "Ask about this work", "", true);
 
     return (
-      '<h3 class="work-title">' + esc(w.title) + "</h3>" +
+      (solo
+        ? '<h1 class="work-title">' + esc(w.title) + "</h1>"
+        : '<h3 class="work-title"><a href="' + esc(page(w)) + '">' + esc(w.title) + "</a></h3>") +
       (w.subtitle ? '<p class="work-subtitle">' + esc(w.subtitle) + "</p>" : "") +
       '<p class="work-meta">' + meta(w) + "</p>" +
       '<p class="work-actions">' + actions + "</p>"
@@ -69,7 +77,7 @@
     const slide = (i, clone) =>
       '<button type="button" class="pic' + (clone ? " pic-clone" : i === 0 ? " pic-first" : "") + '" data-open="' + esc(slug(w)) + '" data-at="' + i + '"' +
         (clone ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="View ' + esc(w.title) + (n > 1 ? ", photo " + (i + 1) + " of " + n : "") + '"') + ">" +
-        '<img loading="lazy" src="' + esc(list[i]) + '" alt="' + (clone ? "" : esc(w.title) + (n > 1 ? ", photo " + (i + 1) : "")) + '">' +
+        '<img loading="lazy" src="' + esc(src(list[i])) + '" alt="' + (clone ? "" : esc(w.title) + (n > 1 ? ", photo " + (i + 1) : "")) + '">' +
       "</button>";
     // With several photos the strip is a loop: a copy of the last photo stands before the first
     // and a copy of the first after the last, so it can be swiped both ways from any photo.
@@ -95,6 +103,12 @@
     );
   }
 
+  // The page of one work (made by _tools/make_pages.py) shows just that work, larger.
+  document.querySelectorAll("[data-work]").forEach(el => {
+    const w = bySlug(el.getAttribute("data-work"));
+    if (w) el.innerHTML = pic(w) + '<div class="tile-text">' + info(w, true) + "</div>";
+  });
+
   document.querySelectorAll("[data-series]").forEach(el => {
     const s = el.getAttribute("data-series");
     el.innerHTML = WORKS.filter(w => w.series === s).map(tile).join("");
@@ -110,17 +124,19 @@
     const n = track.children.length - 2;   // real photos, without the two copies at the ends
     if (n < 2) return;
     const count = p.querySelector(".pic-count");
+    let k = 1;                              // the photo shown: 1 ... n (0 and n + 1 are the copies)
     const pos = () => Math.round(track.scrollLeft / track.clientWidth);
-    const jump = k => { track.scrollLeft = k * track.clientWidth; };
-    jump(1);
+    const jump = to => { k = to; track.scrollLeft = to * track.clientWidth; };
     // When the strip stops on a copy, it jumps quietly to the real photo.
-    const settle = () => { const k = pos(); if (k === 0) jump(n); else if (k === n + 1) jump(1); };
+    const settle = () => { k = pos(); if (k === 0) jump(n); else if (k === n + 1) jump(1); };
     let t = null;
     track.addEventListener("scroll", () => {
       count.textContent = ((pos() - 1 + n) % n + 1) + " / " + n;
       clearTimeout(t); t = setTimeout(settle, 140);
     }, { passive: true });
-    window.addEventListener("resize", () => jump(Math.min(Math.max(pos(), 1), n)));
+    // Whenever the strip changes size (page layout, photo loaded, window resized) it stays on its photo.
+    if (window.ResizeObserver) new ResizeObserver(() => jump(Math.min(Math.max(k, 1), n))).observe(track);
+    jump(1);
     const goTo = k => track.scrollTo({ left: k * track.clientWidth, behavior: "smooth" });
     p.querySelector(".pics-prev").addEventListener("click", () => goTo(pos() - 1));
     p.querySelector(".pics-next").addEventListener("click", () => goTo(pos() + 1));
@@ -151,33 +167,53 @@
   box.setAttribute("aria-modal", "true");
   box.innerHTML =
     '<button type="button" class="lb-close" aria-label="Close">&times;</button>' +
-    '<button type="button" class="lb-prev" aria-label="Previous photo">&#8249;</button>' +
+    '<button type="button" class="lb-prev" aria-label="Previous">&#8249;</button>' +
     '<figure class="lb-fig"><img class="lb-img" alt=""><figcaption class="lb-cap"></figcaption></figure>' +
-    '<button type="button" class="lb-next" aria-label="Next photo">&#8250;</button>';
+    '<button type="button" class="lb-next" aria-label="Next">&#8250;</button>';
   document.body.appendChild(box);
   const lbImg = box.querySelector(".lb-img");
   const lbCap = box.querySelector(".lb-cap");
-  let pics = [], at = 0, title = "", lastFocus = null, current = null;
+  let pics = [], at = 0, title = "", lastFocus = null, current = null, openedWith = null;
 
   // The address bar follows the open painting, so the link can be copied and shared.
   function setHash(h) {
     try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {}
   }
 
+  // The other works of the same series, in the order of the page: after the last photo
+  // of one painting the arrow goes on to the next painting.
+  function series(w) { return WORKS.filter(x => x.series === w.series); }
+  function sibling(d) {
+    const list = series(current), k = list.indexOf(current);
+    return list.length > 1 ? list[(k + d + list.length) % list.length] : null;
+  }
   function draw() {
-    lbImg.src = pics[at];
+    lbImg.src = src(pics[at]);
     lbImg.alt = title + (pics.length > 1 ? ", photo " + (at + 1) + " of " + pics.length : "");
     lbCap.textContent = title + (pics.length > 1 ? "   " + (at + 1) + " / " + pics.length : "");
-    box.classList.toggle("single", pics.length < 2);
-    if (pics.length > 1) new Image().src = pics[(at + 1) % pics.length];
+    box.classList.toggle("single", pics.length < 2 && series(current).length < 2);
+    const next = at + 1 < pics.length ? pics[at + 1] : (sibling(1) || current).img;
+    new Image().src = src(next);
   }
-  function go(d) { at = (at + d + pics.length) % pics.length; draw(); }
-  function open(w, from) {
+  function load(w, from) {
     pics = (w.gallery && w.gallery.length) ? w.gallery : [w.img];
-    at = Math.min(from || 0, pics.length - 1); title = w.title; lastFocus = document.activeElement; current = w;
-    draw(); box.hidden = false; document.body.classList.add("lb-open");
+    at = from < 0 ? pics.length - 1 : Math.min(from || 0, pics.length - 1);
+    title = w.title; current = w;
+    draw();
+    if (!document.querySelector("[data-work]")) setHash(slug(w));
+  }
+  function go(d) {
+    const t = at + d;
+    if (t >= 0 && t < pics.length) { at = t; draw(); return; }
+    const w = sibling(d);
+    if (w) load(w, d < 0 ? -1 : 0);
+    else { at = (t + pics.length) % pics.length; draw(); }
+  }
+  function open(w, from) {
+    lastFocus = document.activeElement; openedWith = w;
+    load(w, from);
+    box.hidden = false; document.body.classList.add("lb-open");
     box.querySelector(".lb-close").focus();
-    setHash(slug(w));
   }
   function close() {
     box.hidden = true; document.body.classList.remove("lb-open");
@@ -185,7 +221,7 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     // After a direct link the page may have moved while photos loaded: return to the painting.
     const t = current && document.getElementById(slug(current));
-    if (t && lastFocus === document.body) {
+    if (t && (lastFocus === document.body || current !== openedWith)) {
       const r = t.getBoundingClientRect();
       if (r.top < 0 || r.top > window.innerHeight * 0.6) t.scrollIntoView();
     }
@@ -212,7 +248,7 @@
   box.addEventListener("touchend", e => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40 && pics.length > 1) go(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
   });
 
   // The light on a .glow photo falls only where the photo is opaque: its own picture is the mask.

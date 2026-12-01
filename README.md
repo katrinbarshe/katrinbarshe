@@ -33,6 +33,17 @@ Plain HTML/CSS/JS site, no build step. Preview with Live Server in VS Code
 - Add a print: `print: { url: "https://katrinbarshe.printful.me/product/..." }`
   or several: `print: { options: [{ label: "Canvas print", price: "$195", url: "..." }] }`
 
+## The page of each work
+
+Every work also has its own page: `katrinbarshe.com/shell-13/`, `katrinbarshe.com/led/` ...
+When this link is shared, the preview shows that painting and its title. The title of each
+work on the series pages links to it.
+
+These pages, `sitemap.xml`, `robots.txt` and the lighter WebP copies of the photos
+(`assets/img/*.webp`, listed in `assets/img/webp.js`) are made by `_tools/make_pages.py`
+from works.js and the images. After adding or changing a work or replacing a photo, run
+`python _tools/make_pages.py` (or ask Claude to), then Commit and Sync.
+
 ## Link to one painting
 
 Every work has its own address made from its image name:
