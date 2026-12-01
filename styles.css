@@ -196,7 +196,15 @@ h1, h2, h3, p { margin: 0; }
 .work-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin: 0 0 clamp(18px, 2.5vw, 32px); font-size: 15px; }
 .work-nav a { color: var(--muted); text-decoration: none; }
 .work-nav a:hover { color: var(--fg); }
-.prev-next { display: flex; gap: 24px; }
+/* the row of the series under the work */
+.series-strip {
+  position: relative; display: flex; gap: clamp(10px, 1.4vw, 18px); overflow-x: auto;
+  margin-top: clamp(40px, 6vw, 80px); padding-bottom: 10px; scrollbar-width: thin;
+}
+.series-strip a { flex: none; padding-bottom: 6px; border-bottom: 2px solid transparent; }
+.series-strip img { height: clamp(84px, 9vw, 120px); width: auto; opacity: 0.55; transition: opacity 0.25s ease; }
+.series-strip a:hover img, .series-strip a:focus-visible img, .series-strip a[aria-current] img { opacity: 1; }
+.series-strip a[aria-current] { border-bottom-color: var(--red); }
 .tile.solo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .tile.solo > img { width: 100%; }
 .tile.solo .pic-track { max-height: 84vh; }
