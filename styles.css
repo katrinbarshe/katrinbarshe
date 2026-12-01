@@ -143,8 +143,8 @@ h1, h2, h3, p { margin: 0; }
    and spreads to the edges. The small script in the head of index.html starts it
    for each painting of the series when it scrolls into view. */
 @property --lit { syntax: "<percentage>"; inherits: false; initial-value: 150%; }
-.lit #shells .pic-track > .pic:first-child img { opacity: 0; }
-.lit #shells .pic-track > .pic:first-child img.is-on {
+.lit #shells .pic-first img { opacity: 0; }
+.lit #shells .pic-first img.is-on {
   opacity: 1;
   -webkit-mask-image: radial-gradient(farthest-corner at 50% 46%, #000 calc(var(--lit) - 45%), transparent var(--lit));
   mask-image: radial-gradient(farthest-corner at 50% 46%, #000 calc(var(--lit) - 45%), transparent var(--lit));

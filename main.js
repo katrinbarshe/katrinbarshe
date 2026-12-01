@@ -66,11 +66,14 @@
   function pic(w) {
     const list = (w.gallery && w.gallery.length) ? w.gallery : [w.img];
     const n = list.length;
-    const slides = list.map((src, i) =>
-      '<button type="button" class="pic" data-open="' + esc(slug(w)) + '" data-at="' + i + '" aria-label="View ' + esc(w.title) + (n > 1 ? ", photo " + (i + 1) + " of " + n : "") + '">' +
-        '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(w.title) + (n > 1 ? ", photo " + (i + 1) : "") + '">' +
-      "</button>"
-    ).join("");
+    const slide = (i, clone) =>
+      '<button type="button" class="pic' + (clone ? " pic-clone" : i === 0 ? " pic-first" : "") + '" data-open="' + esc(slug(w)) + '" data-at="' + i + '"' +
+        (clone ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="View ' + esc(w.title) + (n > 1 ? ", photo " + (i + 1) + " of " + n : "") + '"') + ">" +
+        '<img loading="lazy" src="' + esc(list[i]) + '" alt="' + (clone ? "" : esc(w.title) + (n > 1 ? ", photo " + (i + 1) : "")) + '">' +
+      "</button>";
+    // With several photos the strip is a loop: a copy of the last photo stands before the first
+    // and a copy of the first after the last, so it can be swiped both ways from any photo.
+    const slides = (n > 1 ? slide(n - 1, true) : "") + list.map((_, i) => slide(i)).join("") + (n > 1 ? slide(0, true) : "");
     return (
       '<div class="pics">' +
         '<div class="pic-track">' + slides + "</div>" +
@@ -101,17 +104,26 @@
   // the counter follows the swipe, the arrows move one photo at a time.
   document.querySelectorAll(".pics").forEach(p => {
     const track = p.querySelector(".pic-track");
-    const first = track.querySelector("img");
+    const first = track.querySelector(".pic-first img");
     const fit = () => { if (first.naturalWidth) track.style.aspectRatio = first.naturalWidth + " / " + first.naturalHeight; };
     if (first.complete) fit(); else first.addEventListener("load", fit);
-    const n = track.children.length;
+    const n = track.children.length - 2;   // real photos, without the two copies at the ends
     if (n < 2) return;
     const count = p.querySelector(".pic-count");
-    const now = () => Math.round(track.scrollLeft / track.clientWidth);
-    const goTo = i => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: "smooth" });
-    track.addEventListener("scroll", () => { count.textContent = (now() + 1) + " / " + n; }, { passive: true });
-    p.querySelector(".pics-prev").addEventListener("click", () => goTo(now() - 1));
-    p.querySelector(".pics-next").addEventListener("click", () => goTo(now() + 1));
+    const pos = () => Math.round(track.scrollLeft / track.clientWidth);
+    const jump = k => { track.scrollLeft = k * track.clientWidth; };
+    jump(1);
+    // When the strip stops on a copy, it jumps quietly to the real photo.
+    const settle = () => { const k = pos(); if (k === 0) jump(n); else if (k === n + 1) jump(1); };
+    let t = null;
+    track.addEventListener("scroll", () => {
+      count.textContent = ((pos() - 1 + n) % n + 1) + " / " + n;
+      clearTimeout(t); t = setTimeout(settle, 140);
+    }, { passive: true });
+    window.addEventListener("resize", () => jump(Math.min(Math.max(pos(), 1), n)));
+    const goTo = k => track.scrollTo({ left: k * track.clientWidth, behavior: "smooth" });
+    p.querySelector(".pics-prev").addEventListener("click", () => goTo(pos() - 1));
+    p.querySelector(".pics-next").addEventListener("click", () => goTo(pos() + 1));
   });
 
   // Photo bands with arrows
