@@ -414,9 +414,9 @@ body.lb-open { overflow: hidden; }
 }
 
 /* ---------- 404: a painting of "404" on the wall, the picture fills the screen ---------- */
-/* The picture (1826 x 1024) fills the screen under the header. --iw/--ih is its size on the
+/* The picture (2356 x 1254) fills the screen under the header. --iw/--ih is its size on the
    screen and --px/--py where it is anchored; --fx/--fy is the middle of the painted frame
-   (50.6% 43% of the picture), so the link can stand next to the frame on any screen. */
+   (50.2% 42.2% of the picture), so the link can stand next to the frame on any screen. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nf-page { display: flex; flex-direction: column; height: 100vh; height: 100svh; }
 .nf-page .topbar { flex: none; }
@@ -424,9 +424,9 @@ body.lb-open { overflow: hidden; }
 .nf-wall {
   position: relative; height: 100%; overflow: hidden; container-type: size;
   /* cover: the picture is cropped to the screen; the floor stays, any crop is taken from the top */
-  --iw: max(100cqw, 178.3cqh); --ih: max(100cqh, 56.08cqw); --px: 0.506; --py: 1;
-  --fx: calc(var(--px) * (100cqw - var(--iw)) + 0.506 * var(--iw));
-  --fy: calc(var(--py) * (100cqh - var(--ih)) + 0.43 * var(--ih));
+  --iw: max(100cqw, 187.9cqh); --ih: max(100cqh, 53.22cqw); --px: 0.502; --py: 1;
+  --fx: calc(var(--px) * (100cqw - var(--iw)) + 0.502 * var(--iw));
+  --fy: calc(var(--py) * (100cqh - var(--ih)) + 0.422 * var(--ih));
 }
 .nf-wall picture, .nf-wall img { position: relative; display: block; width: 100%; height: 100%; max-width: none; }
 .nf-wall img { object-fit: cover; object-position: calc(var(--px) * 100%) calc(var(--py) * 100%); }
@@ -435,7 +435,7 @@ body.lb-open { overflow: hidden; }
 .nf-text .text-link { color: #2a2a2a; font-size: 17px; }
 /* very wide screens: the whole picture is shown, on a soft blurred copy of its own wall */
 @media (min-aspect-ratio: 2/1) {
-  .nf-wall { --iw: min(100cqw, 178.3cqh); --ih: min(100cqh, 56.08cqw); --px: 0.5; --py: 0.5; }
+  .nf-wall { --iw: min(100cqw, 187.9cqh); --ih: min(100cqh, 53.22cqw); --px: 0.5; --py: 0.5; }
   .nf-wall img { object-fit: contain; }
   .nf-wall::before {
     content: ""; position: absolute; inset: -60px;
@@ -444,6 +444,6 @@ body.lb-open { overflow: hidden; }
 }
 /* wide screens: the link stands on the empty wall to the right of the frame */
 @media (min-aspect-ratio: 4/3) {
-  .nf-text { left: calc(var(--fx) + 0.16 * var(--iw)); right: auto; bottom: auto; top: var(--fy); transform: translateY(-50%); text-align: left; }
+  .nf-text { left: calc(var(--fx) + 0.13 * var(--iw)); right: auto; bottom: auto; top: var(--fy); transform: translateY(-50%); text-align: left; }
   .nf-text .text-link { font-size: clamp(17px, 1.5vw, 22px); }
 }
