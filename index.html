@@ -36,7 +36,7 @@
           });
         }, { threshold: 0.25 });
         var watch = function () {
-          document.querySelectorAll("#shells .pic img").forEach(function (im) { seen.observe(im); });
+          document.querySelectorAll("#shells .pic-track > .pic:first-child img").forEach(function (im) { seen.observe(im); });
         };
         setTimeout(watch, 0);
       });

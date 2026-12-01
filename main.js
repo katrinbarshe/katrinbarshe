@@ -61,14 +61,25 @@
     );
   }
 
-  // Clickable painting image; a small badge shows how many photos the gallery has.
+  // The photos of a painting sit in a strip that can be swiped (phone) or leafed with arrows
+  // (computer) right on the page. A click on a photo opens it large in the lightbox.
   function pic(w) {
-    const n = (w.gallery || []).length;
-    return (
-      '<button type="button" class="pic" data-open="' + esc(slug(w)) + '" aria-label="View ' + esc(w.title) + (n > 1 ? " (" + n + " photos)" : "") + '">' +
-        '<img loading="lazy" src="' + esc(w.img) + '" alt="' + esc(w.title) + '">' +
-        (n > 1 ? '<span class="pic-count" aria-hidden="true">1 / ' + n + "</span>" : "") +
+    const list = (w.gallery && w.gallery.length) ? w.gallery : [w.img];
+    const n = list.length;
+    const slides = list.map((src, i) =>
+      '<button type="button" class="pic" data-open="' + esc(slug(w)) + '" data-at="' + i + '" aria-label="View ' + esc(w.title) + (n > 1 ? ", photo " + (i + 1) + " of " + n : "") + '">' +
+        '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(w.title) + (n > 1 ? ", photo " + (i + 1) : "") + '">' +
       "</button>"
+    ).join("");
+    return (
+      '<div class="pics">' +
+        '<div class="pic-track">' + slides + "</div>" +
+        (n > 1
+          ? '<span class="pic-count" aria-hidden="true">1 / ' + n + "</span>" +
+            '<button type="button" class="pics-nav pics-prev" aria-label="Previous photo">&#8249;</button>' +
+            '<button type="button" class="pics-nav pics-next" aria-label="Next photo">&#8250;</button>'
+          : "") +
+      "</div>"
     );
   }
 
@@ -84,6 +95,23 @@
   document.querySelectorAll("[data-series]").forEach(el => {
     const s = el.getAttribute("data-series");
     el.innerHTML = WORKS.filter(w => w.series === s).map(tile).join("");
+  });
+
+  // Photo strips under the paintings: the strip takes the shape of the first photo,
+  // the counter follows the swipe, the arrows move one photo at a time.
+  document.querySelectorAll(".pics").forEach(p => {
+    const track = p.querySelector(".pic-track");
+    const first = track.querySelector("img");
+    const fit = () => { if (first.naturalWidth) track.style.aspectRatio = first.naturalWidth + " / " + first.naturalHeight; };
+    if (first.complete) fit(); else first.addEventListener("load", fit);
+    const n = track.children.length;
+    if (n < 2) return;
+    const count = p.querySelector(".pic-count");
+    const now = () => Math.round(track.scrollLeft / track.clientWidth);
+    const goTo = i => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: "smooth" });
+    track.addEventListener("scroll", () => { count.textContent = (now() + 1) + " / " + n; }, { passive: true });
+    p.querySelector(".pics-prev").addEventListener("click", () => goTo(now() - 1));
+    p.querySelector(".pics-next").addEventListener("click", () => goTo(now() + 1));
   });
 
   // Photo bands with arrows
@@ -132,9 +160,9 @@
     if (pics.length > 1) new Image().src = pics[(at + 1) % pics.length];
   }
   function go(d) { at = (at + d + pics.length) % pics.length; draw(); }
-  function open(w) {
+  function open(w, from) {
     pics = (w.gallery && w.gallery.length) ? w.gallery : [w.img];
-    at = 0; title = w.title; lastFocus = document.activeElement; current = w;
+    at = Math.min(from || 0, pics.length - 1); title = w.title; lastFocus = document.activeElement; current = w;
     draw(); box.hidden = false; document.body.classList.add("lb-open");
     box.querySelector(".lb-close").focus();
     setHash(slug(w));
@@ -155,7 +183,7 @@
     const b = e.target.closest("[data-open]");
     if (!b) return;
     const w = bySlug(b.dataset.open);
-    if (w) open(w);
+    if (w) open(w, parseInt(b.dataset.at, 10) || 0);
   });
   box.querySelector(".lb-close").addEventListener("click", close);
   box.querySelector(".lb-prev").addEventListener("click", () => go(-1));
