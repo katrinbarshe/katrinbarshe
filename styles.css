@@ -193,10 +193,10 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- the page of one work (katrinbarshe.com/shell-13/) ---------- */
 .work-page { max-width: 1240px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) var(--pad) clamp(56px, 8vw, 110px); }
-.crumb { margin: 0 0 clamp(18px, 2.5vw, 32px); font-size: 15px; }
-.crumb a { color: var(--muted); text-decoration: none; }
-.crumb a::before { content: "\2039\00a0"; }
-.crumb a:hover { color: var(--fg); }
+.work-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin: 0 0 clamp(18px, 2.5vw, 32px); font-size: 15px; }
+.work-nav a { color: var(--muted); text-decoration: none; }
+.work-nav a:hover { color: var(--fg); }
+.prev-next { display: flex; gap: 24px; }
 .tile.solo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .tile.solo > img { width: 100%; }
 .tile.solo .pic-track { max-height: 84vh; }
@@ -430,7 +430,7 @@ body.lb-open { overflow: hidden; }
 }
 .nf-wall picture, .nf-wall img { position: relative; display: block; width: 100%; height: 100%; max-width: none; }
 .nf-wall img { object-fit: cover; object-position: calc(var(--px) * 100%) calc(var(--py) * 100%); }
-.nf-text { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; }
+.nf-text { position: absolute; left: 0; right: 0; bottom: calc(9% + env(safe-area-inset-bottom, 0px)); padding: 0 var(--pad); text-align: center; }
 .nf-text p { margin: 0; }
 .nf-text h1.display { white-space: normal; margin: 0 0 8px; color: #2a2a2a; font-size: clamp(17px, 4.8vw, 22px); line-height: 1.2; }
 .nf-text .text-link { color: #2a2a2a; font-size: 17px; }

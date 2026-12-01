@@ -94,7 +94,10 @@ TEMPLATE = """<!DOCTYPE html>
 </header>
 
 <main class="work-page">
-  <p class="crumb"><a href="{back}">{series}</a></p>
+  <nav class="work-nav" aria-label="Paintings">
+    <a class="crumb" href="{back}">&#8249; {series}</a>
+    <span class="prev-next"><a rel="prev" href="{prev_url}">&#8249; {prev_title}</a><a rel="next" href="{next_url}">{next_title} &#8250;</a></span>
+  </nav>
   <article class="tile solo" id="{slug}" data-work="{slug}">
     <img src="{img}" alt="{title_e}">
     <div class="tile-text"><h1 class="work-title">{title_e}</h1><p class="work-meta">{size}<br>{date}</p></div>
@@ -116,6 +119,13 @@ TEMPLATE = """<!DOCTYPE html>
 
 urls = [SITE, SITE + "components.html", SITE + "out-of-series.html", SITE + "info.html"]
 made = []
+# Previous / next painting: in the order of the series page (Other works and Impossible objects
+# share one page), round in a circle.
+def group(w): return SERIES[w["series"]][2]
+for w in works:
+    same = [x for x in works if group(x) == group(w)]
+    k = same.index(w)
+    w["_prev"], w["_next"] = same[k - 1], same[(k + 1) % len(same)]
 for w in works:
     s = slug(w)
     name, back, navpage = SERIES[w["series"]]
@@ -134,7 +144,9 @@ for w in works:
         fh.write(TEMPLATE.format(
             title=e(w["title"]), title_e=e(w["title"]), desc=e(desc), url=url, image=e(image),
             ld=json.dumps(ld, ensure_ascii=False), body=' class="light"' if w["series"] == "components" else "",
-            nav=nav, back=back, series=e(name), slug=e(s), img=e(w["img"]), size=e(w["size"]), date=e(w["date"])))
+            nav=nav, back=back, series=e(name), slug=e(s),
+            prev_url=slug(w["_prev"]) + "/", prev_title=e(w["_prev"]["title"]),
+            next_url=slug(w["_next"]) + "/", next_title=e(w["_next"]["title"]), img=e(w["img"]), size=e(w["size"]), date=e(w["date"])))
     urls.append(url)
     made.append(s)
 

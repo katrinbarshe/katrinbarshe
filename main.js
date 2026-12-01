@@ -237,6 +237,27 @@
   box.querySelector(".lb-prev").addEventListener("click", () => go(-1));
   box.querySelector(".lb-next").addEventListener("click", () => go(1));
   box.addEventListener("click", e => { if (e.target === box || e.target.classList.contains("lb-fig")) close(); });
+  // On the page of one work the arrow keys go to the previous / next painting.
+  document.addEventListener("keydown", e => {
+    if (!box.hidden || !document.querySelector("[data-work]") || e.altKey || e.ctrlKey || e.metaKey) return;
+    const a = document.querySelector(e.key === "ArrowLeft" ? 'a[rel="prev"]' : e.key === "ArrowRight" ? 'a[rel="next"]' : null);
+    if (a) location.href = a.href;
+  });
+  // On a phone a swipe across the page (not across the photos) does the same.
+  const workPage = document.querySelector(".work-page");
+  if (workPage) {
+    let sx = null, sy = 0;
+    workPage.addEventListener("touchstart", e => {
+      sx = e.target.closest(".pic-track") ? null : e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    workPage.addEventListener("touchend", e => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const a = document.querySelector(dx < 0 ? 'a[rel="next"]' : 'a[rel="prev"]');
+      if (a) location.href = a.href;
+    }, { passive: true });
+  }
   document.addEventListener("keydown", e => {
     if (box.hidden) return;
     if (e.key === "Escape") close();
