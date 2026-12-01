@@ -155,4 +155,18 @@ for f in ["index.html", "components.html", "out-of-series.html", "info.html"]:
         t = t.replace('<script src="works.js"></script>', '<script src="assets/img/webp.js"></script>' + nl + '<script src="works.js"></script>')
     open(f, "w", encoding="utf-8", newline="").write(t)
 
-print("pages:", len(made), "| webp:", len(webp))
+# Browsers keep old copies of styles.css and the scripts. Every page asks for them with a
+# version made from their content (styles.css?v=1a2b3c4d), so after a change the new copy is loaded.
+import hashlib
+ASSETS = ["styles.css", "main.js", "works.js", "parallax.js", "assets/img/webp.js"]
+ver = hashlib.md5(b"".join(open(a, "rb").read() for a in ASSETS if os.path.exists(a))).hexdigest()[:8]
+pages = ["index.html", "components.html", "out-of-series.html", "info.html", "404.html"] + [os.path.join(s, "index.html") for s in made]
+for f in pages:
+    if not os.path.exists(f):
+        continue
+    t = open(f, encoding="utf-8", newline="").read()
+    t2 = re.sub(r'((?:href|src)="(?:%s))(?:\?v=\w+)?"' % "|".join(re.escape(a) for a in ASSETS), r'\1?v=%s"' % ver, t)
+    if t2 != t:
+        open(f, "w", encoding="utf-8", newline="").write(t2)
+
+print("pages:", len(made), "| webp:", len(webp), "| version:", ver)

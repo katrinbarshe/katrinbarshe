@@ -21,6 +21,7 @@ window.WEBP = [
 "assets/img/led.jpg",
 "assets/img/out-20241124_162349.jpg",
 "assets/img/out-20241124_171853.jpg",
+"assets/img/painting-404.jpg",
 "assets/img/pineda-bridge.jpg",
 "assets/img/resistor.jpg",
 "assets/img/shell-10.jpg",

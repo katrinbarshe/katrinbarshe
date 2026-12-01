@@ -423,7 +423,7 @@ body.lb-open { overflow: hidden; }
 .not-found { flex: 1; min-height: 0; width: 100%; }
 .nf-wall {
   position: relative; height: 100%; overflow: hidden; container-type: size;
-  /* cover: the picture is cropped to the screen; the floor stays, any crop is taken from the top */
+  /* cover: the picture is cropped to the screen; on most screens the crop is taken from the top */
   --iw: max(100cqw, 187.9cqh); --ih: max(100cqh, 53.22cqw); --px: 0.502; --py: 1;
   --fx: calc(var(--px) * (100cqw - var(--iw)) + 0.502 * var(--iw));
   --fy: calc(var(--py) * (100cqh - var(--ih)) + 0.422 * var(--ih));
@@ -432,18 +432,16 @@ body.lb-open { overflow: hidden; }
 .nf-wall img { object-fit: cover; object-position: calc(var(--px) * 100%) calc(var(--py) * 100%); }
 .nf-text { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; }
 .nf-text p { margin: 0; }
+.nf-text h1.display { white-space: normal; margin: 0 0 8px; color: #2a2a2a; font-size: clamp(17px, 4.8vw, 22px); line-height: 1.2; }
 .nf-text .text-link { color: #2a2a2a; font-size: 17px; }
-/* very wide screens: the whole picture is shown, on a soft blurred copy of its own wall */
+/* very wide screens: the picture still fills the whole width; it is cropped a little more
+   from the top than from the floor, so the frame stays whole */
 @media (min-aspect-ratio: 2/1) {
-  .nf-wall { --iw: min(100cqw, 187.9cqh); --ih: min(100cqh, 53.22cqw); --px: 0.5; --py: 0.5; }
-  .nf-wall img { object-fit: contain; }
-  .nf-wall::before {
-    content: ""; position: absolute; inset: -60px;
-    background: url("assets/img/painting-404.webp") center / cover; filter: blur(40px);
-  }
+  .nf-wall { --py: 0.6; }
 }
 /* wide screens: the link stands on the empty wall to the right of the frame */
 @media (min-aspect-ratio: 4/3) {
   .nf-text { left: calc(var(--fx) + 0.13 * var(--iw)); right: auto; bottom: auto; top: var(--fy); transform: translateY(-50%); text-align: left; }
   .nf-text .text-link { font-size: clamp(17px, 1.5vw, 22px); }
+  .nf-text h1.display { font-size: clamp(26px, 2.6vw, 44px); margin-bottom: 14px; max-width: 12em; }
 }
