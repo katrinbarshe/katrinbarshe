@@ -110,13 +110,17 @@ h1, h2, h3, p { margin: 0; }
   letter-spacing: -0.01em;
 }
 
-/* Quiet text links (buy links, "See the paintings"): thin underline, no buttons */
+/* Text links (buy links and the like): no underline, no buttons. A link is told from the text
+   around it by colour (full white / near-black, the text is grey) and a slightly heavier weight;
+   on a computer the underline appears under the cursor. */
 .text-link {
-  color: inherit;
+  color: var(--fg);
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
-  text-decoration-color: var(--muted);
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.2s ease;
 }
 .text-link:hover { text-decoration-color: currentColor; }
 
